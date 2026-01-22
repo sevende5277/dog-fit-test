@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测测你的人宠坐标 - 科学养狗匹配工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3e9f7 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.12);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            color: white;
+            padding: 50px 30px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: "🐶 🐕 🐾";
+            position: absolute;
+            font-size: 80px;
+            opacity: 0.15;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+            color: #FFEB3B;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.95;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        
+        .scores-display {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin-top: 30px;
+            font-size: 18px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .score-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%);
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            min-width: 180px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .score-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #185a9d;
+            margin-bottom: 8px;
+        }
+        
+        .score-value {
+            font-size: 42px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #FF5722;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .score-axis {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .step {
+            margin-bottom: 50px;
+            padding: 35px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            border-left: 6px solid #43cea2;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+        }
+        
+        .step-title {
+            font-size: 28px;
+            color: #185a9d;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .step-number {
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: 0 5px 15px rgba(67, 206, 162, 0.4);
+        }
+        
+        .question {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .question-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1a202c;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+        
+        .option {
+            position: relative;
+            min-height: 120px;
+        }
+        
+        .option-input {
+            display: none;
+        }
+        
+        .option-label {
+            display: block;
+            padding: 20px 15px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 14px;
+            height: 100%;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .option-label:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+            transform: translateY(-3px);
+        }
+        
+        .option-input:checked + .option-label {
+            background: #43cea2;
+            color: white;
+            border-color: #43cea2;
+            box-shadow: 0 5px 15px rgba(67, 206, 162, 0.3);
+        }
+        
+        .score-indicator {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .option-input:checked + .option-label .score-indicator {
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .calculate-btn {
+            display: block;
+            width: 100%;
+            max-width: 320px;
+            margin: 50px auto;
+            padding: 22px 50px;
+            background: linear-gradient(135deg, #FF5722 0%, #FF9800 100%);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 35px rgba(255, 87, 34, 0.4);
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(255, 87, 34, 0.5);
+        }
+        
+        .result-container {
+            display: none;
+            margin-top: 40px;
+        }
+        
+        .result-title {
+            font-size: 32px;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #1a202c;
+        }
+        
+        /* 简化后的四象限图 - 只有颜色区域 */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+            margin: 50px 0;
+        }
+        
+        /* 四个颜色区域 */
+        .quadrant {
+            position: absolute;
+        }
+        
+        .quadrant.q1 {
+            top: 0;
+            right: 0;
+            width: 30%; /* 硬核玩家区最小 */
+            height: 30%; /* 硬核玩家区最小 */
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.4) 0%, rgba(255, 214, 214, 0.4) 100%);
+        }
+        
+        .quadrant.q2 {
+            top: 0;
+            left: 0;
+            width: 70%; /* 佛系守护者区较大 */
+            height: 30%; /* 佛系守护者区较高 */
+            background: linear-gradient(135deg, rgba(255, 169, 77, 0.4) 0%, rgba(255, 232, 204, 0.4) 100%);
+        }
+        
+        .quadrant.q3 {
+            bottom: 0;
+            left: 0;
+            width: 70%; /* 省心伴侣区最大 */
+            height: 70%; /* 省心伴侣区最大 */
+            background: linear-gradient(135deg, rgba(81, 207, 102, 0.4) 0%, rgba(211, 249, 216, 0.4) 100%);
+        }
+        
+        .quadrant.q4 {
+            bottom: 0;
+            right: 0;
+            width: 30%; /* 活力伙伴区较小 */
+            height: 70%; /* 活力伙伴区较高 */
+            background: linear-gradient(135deg, rgba(51, 154, 240, 0.4) 0%, rgba(208, 235, 255, 0.4) 100%);
+        }
+        
+        /* 象限标签 */
+        .quadrant-label {
+            position: absolute;
+            padding: 12px 18px;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            border: 2px solid white;
+            line-height: 1.4;
+            width: 160px;
+        }
+        
+        .quadrant-label.q1 { 
+            top: 10%; 
+            right: 10%; 
+            background: rgba(255, 107, 107, 0.9); 
+            color: white; 
+        }
+        .quadrant-label.q2 { 
+            top: 10%; 
+            left: 10%; 
+            background: rgba(255, 169, 77, 0.9); 
+            color: white; 
+        }
+        .quadrant-label.q3 { 
+            bottom: 10%; 
+            left: 10%; 
+            background: rgba(81, 207, 102, 0.9); 
+            color: white; 
+        }
+        .quadrant-label.q4 { 
+            bottom: 10%; 
+            right: 10%; 
+            background: rgba(51, 154, 240, 0.9); 
+            color: white; 
+        }
+        
+        /* 用户点 */
+        .user-point {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: #8a2be2;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 0 0 4px #8a2be2, 0 0 30px rgba(138, 43, 226, 0.6);
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            display: none;
+        }
+        
+        .point-coords {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 8px 15px;
+            border-radius: 12px;
+            font-size: 13px;
+            white-space: nowrap;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            font-weight: bold;
+            color: #8a2be2;
+        }
+        
+        /* 结果区域 */
+        .quadrant-result {
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.1);
+        }
+        
+        .quadrant-q1 { 
+            background: linear-gradient(135deg, #ffeaea 0%, #ffd6d6 100%);
+            border-left: 6px solid #ff6b6b;
+        }
+        .quadrant-q2 { 
+            background: linear-gradient(135deg, #fff4e6 0%, #ffe8cc 100%);
+            border-left: 6px solid #ffa94d;
+        }
+        .quadrant-q3 { 
+            background: linear-gradient(135deg, #ebfbee 0%, #d3f9d8 100%);
+            border-left: 6px solid #51cf66;
+        }
+        .quadrant-q4 { 
+            background: linear-gradient(135deg, #e7f5ff 0%, #d0ebff 100%);
+            border-left: 6px solid #339af0;
+        }
+        
+        .quadrant-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .quadrant-icon {
+            font-size: 40px;
+            margin-right: 20px;
+        }
+        
+        .quadrant-name {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .quadrant-desc {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .section {
+            margin: 25px 0;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1a202c;
+        }
+        
+        .breed-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .breed-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .breed-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #185a9d;
+        }
+        
+        .breed-pros, .breed-cons {
+            margin: 15px 0;
+        }
+        
+        .pros-title, .cons-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .pros-title { color: #43cea2; }
+        .cons-title { color: #FF5722; }
+        
+        .pros-title::before { content: "✓ "; margin-right: 5px; }
+        .cons-title::before { content: "⚠️ "; margin-right: 5px; }
+        
+        .pros-list, .cons-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .pros-list li, .cons-list li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .pros-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #43cea2;
+            font-weight: bold;
+        }
+        
+        .cons-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #FF5722;
+            font-weight: bold;
+        }
+        
+        /* 其他推荐犬种 */
+        .other-breeds {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+        }
+        
+        .other-breeds-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .other-breed-tag {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .warning {
+            background: #fff5f5;
+            border-left: 6px solid #fc8181;
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 30px;
+        }
+        
+        .warning-title {
+            color: #c53030;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .warning-title::before {
+            content: "🔥";
+            margin-right: 15px;
+        }
+        
+        .reset-btn {
+            display: block;
+            margin: 40px auto 0;
+            padding: 18px 45px;
+            background: #718096;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .reset-btn:hover {
+            background: #4a5568;
+            transform: translateY(-3px);
+        }
+        
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .scores-display {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .score-box {
+                width: 100%;
+                max-width: 280px;
+            }
+            
+            h1 {
+                font-size: 36px;
+            }
+            
+            .step-title {
+                font-size: 24px;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+            
+            .breed-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>测测你的人宠坐标</h1>
+            <p class="subtitle">1分钟科学自测 · 找到最适合你的狗狗伴侣</p>
+            <div class="scores-display">
+                <div class="score-box">
+                    <div class="score-label">你的供给力</div>
+                    <div id="xScore" class="score-value">0</div>
+                    <div class="score-axis">(X轴总分)</div>
+                </div>
+                <div class="score-box">
+                    <div class="score-label">你的承受力</div>
+                    <div id="yScore" class="score-value">0</div>
+                    <div class="score-axis">(Y轴总分)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- 步骤1：供给力评估 -->
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">1</span>
+                    <span>算算你的「供给力」（X轴）</span>
+                </div>
+                <p style="margin-bottom: 25px; color: #666; font-size: 16px;">每题1-5分，5题相加得X总分（满分25分） · 中位数：18分</p>
+                
+                <!-- 问题1：时间 -->
+                <div class="question">
+                    <div class="question-title">1. 时间：每天能保证2小时以上遛狗吗？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q1_1" name="q1" value="1" class="option-input">
+                            <label for="q1_1" class="option-label">
+                                完全不能<br>每天最多30分钟
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q1_2" name="q1" value="2" class="option-input">
+                            <label for="q1_2" class="option-label">
+                                每天30-60分钟
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q1_3" name="q1" value="3" class="option-input">
+                            <label for="q1_3" class="option-label">
+                                基本可以<br>每天1-2小时
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q1_4" name="q1" value="4" class="option-input">
+                            <label for="q1_4" class="option-label">
+                                每天2-3小时
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q1_5" name="q1" value="5" class="option-input">
+                            <label for="q1_5" class="option-label">
+                                非常符合<br>每天轻松超过2小时
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 问题2：体力 -->
+                <div class="question">
+                    <div class="question-title">2. 体力：下班后能陪它疯跑，还是只想躺平？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q2_1" name="q2" value="1" class="option-input">
+                            <label for="q2_1" class="option-label">
+                                只想躺平<br>自己都累得不行
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q2_2" name="q2" value="2" class="option-input">
+                            <label for="q2_2" class="option-label">
+                                大部分时间想躺平
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q2_3" name="q2" value="3" class="option-input">
+                            <label for="q2_3" class="option-label">
+                                看情况，有时愿意活动
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q2_4" name="q2" value="4" class="option-input">
+                            <label for="q2_4" class="option-label">
+                                比较有精力<br>经常愿意活动
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q2_5" name="q2" value="5" class="option-input">
+                            <label for="q2_5" class="option-label">
+                                精力充沛<br>很愿意一起运动
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 问题3：空间 -->
+                <div class="question">
+                    <div class="question-title">3. 空间：住房面积是否允许大型犬活动？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q3_1" name="q3" value="1" class="option-input">
+                            <label for="q3_1" class="option-label">
+                                单房或空间极窄<br>大型犬转身都难
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q3_2" name="q3" value="2" class="option-input">
+                            <label for="q3_2" class="option-label">
+                                空间较小<br>大型犬勉强走动
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q3_3" name="q3" value="3" class="option-input">
+                            <label for="q3_3" class="option-label">
+                                中等面积<br>可以走动但跑不开
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q3_4" name="q3" value="4" class="option-input">
+                            <label for="q3_4" class="option-label">
+                                较宽敞<br>可以小跑
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q3_5" name="q3" value="5" class="option-input">
+                            <label for="q3_5" class="option-label">
+                                带院子或超大空间<br>可以自由奔跑
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 问题4：稳定 -->
+                <div class="question">
+                    <div class="question-title">4. 稳定：未来3-5年是否会频繁换城市/出差？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q4_1" name="q4" value="1" class="option-input">
+                            <label for="q4_1" class="option-label">
+                                肯定会<br>变动很大
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q4_2" name="q4" value="2" class="option-input">
+                            <label for="q4_2" class="option-label">
+                                变动较多
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q4_3" name="q4" value="3" class="option-input">
+                            <label for="q4_3" class="option-label">
+                                偶尔变动<br>但总体稳定
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q4_4" name="q4" value="4" class="option-input">
+                            <label for="q4_4" class="option-label">
+                                很稳定<br>很少变动
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q4_5" name="q4" value="5" class="option-input">
+                            <label for="q4_5" class="option-label">
+                                超稳定<br>几乎不出差不搬家
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 问题5：财富 -->
+                <div class="question">
+                    <div class="question-title">5. 财富：是否有足够的预算应对生病、美容和高品质粮？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q5_1" name="q5" value="1" class="option-input">
+                            <label for="q5_1" class="option-label">
+                                极有限<br>只够基本狗粮
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_2" name="q5" value="2" class="option-input">
+                            <label for="q5_2" class="option-label">
+                                预算有限<br>需精打细算
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_3" name="q5" value="3" class="option-input">
+                            <label for="q5_3" class="option-label">
+                                中等预算<br>能应付一般医疗
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_4" name="q5" value="4" class="option-input">
+                            <label for="q5_4" class="option-label">
+                                预算较充足<br>能承担高品质
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_5" name="q5" value="5" class="option-input">
+                            <label for="q5_5" class="option-label">
+                                随便花<br>轻松承担大额医疗
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 步骤2：承受力评估 -->
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">2</span>
+                    <span>算算你的「承受力」（Y轴）</span>
+                </div>
+                <p style="margin-bottom: 25px; color: #666; font-size: 16px;">每题1-5分，5题相加得Y总分（满分25分） · 中位数：18分</p>
+                
+                <!-- 问题6：洁癖 -->
+                <div class="question">
+                    <div class="question-title">6. 洁癖：面对漫天飞毛和满地脚印，你会崩溃吗？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q6_1" name="q6" value="1" class="option-input">
+                            <label for="q6_1" class="option-label">
+                                彻底崩溃<br>完全不能接受
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_2" name="q6" value="2" class="option-input">
+                            <label for="q6_2" class="option-label">
+                                很难受<br>但勉强接受
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_3" name="q6" value="3" class="option-input">
+                            <label for="q6_3" class="option-label">
+                                有点难受<br>但可以忍受
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_4" name="q6" value="4" class="option-input">
+                            <label for="q6_4" class="option-label">
+                                不太在意<br>可以接受
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_5" name="q6" value="5" class="option-input">
+                            <label for="q6_5" class="option-label">
+                                开心应对<br>甜蜜的负担
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 问题7：社交 -->
+                <div class="question">
+                    <div class="question-title">7. 社交：邻居投诉噪音、路人害怕大狗，你能冷静处理吗？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q7_1" name="q7" value="1" class="option-input">
+                            <label for="q7_1" class="option-label">
+                                焦虑爆炸<br>不知如何应对
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_2" name="q7" value="2" class="option-input">
+                            <label for="q7_2" class="option-label">
+                                比较困扰<br>很难处理
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_3" name="q7" value="3" class="option-input">
+                            <label for="q7_3" class="option-label">
+                                有点困扰<br>但会尝试解决
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_4" name="q7" value="4" class="option-input">
+                            <label for="q7_4" class="option-label">
+                                能较好处理<br>沟通和训练
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_5" name="q7" value="5" class="option-input">
+                            <label for="q7_5" class="option-label">
+                                淡定处理<br>能有效沟通训练
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 问题8：耐心 -->
+                <div class="question">
+                    <div class="question-title">8. 耐心：面对拆家、随地大小便，你能坚持引导不打骂吗？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q8_1" name="q8" value="1" class="option-input">
+                            <label for="q8_1" class="option-label">
+                                必须打骂教育<br>忍不住发火
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_2" name="q8" value="2" class="option-input">
+                            <label for="q8_2" class="option-label">
+                                容易生气<br>有时会打骂
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_3" name="q8" value="3" class="option-input">
+                            <label for="q8_3" class="option-label">
+                                会生气<br>但尽量控制
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_4" name="q8" value="4" class="option-input">
+                            <label for="q8_4" class="option-label">
+                                较有耐心<br>很少打骂
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_5" name="q8" value="5" class="option-input">
+                            <label for="q8_5" class="option-label">
+                                耐心慢慢教<br>理解成长过程
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 问题9：学习 -->
+                <div class="question">
+                    <div class="question-title">9. 学习：愿意看训犬教程、研究犬行为学吗？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q9_1" name="q9" value="1" class="option-input">
+                            <label for="q9_1" class="option-label">
+                                完全不可能<br>不想学
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q9_2" name="q9" value="2" class="option-input">
+                            <label for="q9_2" class="option-label">
+                                不太愿意学<br>除非必要
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q9_3" name="q9" value="3" class="option-input">
+                            <label for="q9_3" class="option-label">
+                                愿意学一点<br>基础知识
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q9_4" name="q9" value="4" class="option-input">
+                            <label for="q9_4" class="option-label">
+                                比较愿意学习<br>会主动找资料
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q9_5" name="q9" value="5" class="option-input">
+                            <label for="q9_5" class="option-label">
+                                非常符合<br>乐于深入研究
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 问题10：责任 -->
+                <div class="question">
+                    <div class="question-title">10. 责任：无论它变老变丑，都能照顾它十几年吗？</div>
+                    <div class="options-grid">
+                        <div class="option">
+                            <input type="radio" id="q10_1" name="q10" value="1" class="option-input">
+                            <label for="q10_1" class="option-label">
+                                完全不能<br>不可爱了可能不想养
+                                <span class="score-indicator">1分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q10_2" name="q10" value="2" class="option-input">
+                            <label for="q10_2" class="option-label">
+                                可能做不到<br>如果麻烦可能会放弃
+                                <span class="score-indicator">2分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q10_3" name="q10" value="3" class="option-input">
+                            <label for="q10_3" class="option-label">
+                                应该可以<br>但没经历过不确定
+                                <span class="score-indicator">3分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q10_4" name="q10" value="4" class="option-input">
+                            <label for="q10_4" class="option-label">
+                                承诺负责<br>会尽力照顾
+                                <span class="score-indicator">4分</span>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q10_5" name="q10" value="5" class="option-input">
+                            <label for="q10_5" class="option-label">
+                                非常符合<br>承诺负责它的一生
+                                <span class="score-indicator">5分</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="calculateBtn" class="calculate-btn">计算我的人宠坐标</button>
+            
+            <!-- 简化的四象限图 - 只有颜色区域 -->
+            <div class="chart-container">
+                <div class="quadrant q1"></div>
+                <div class="quadrant q2"></div>
+                <div class="quadrant q3"></div>
+                <div class="quadrant q4"></div>
+                
+                <!-- 象限标签 -->
+                <div class="quadrant-label q1">高承受力 (Y≥18)<br>×<br>高供给力 (X≥18)</div>
+                <div class="quadrant-label q2">高承受力 (Y≥18)<br>×<br>低供给力 (X<18)</div>
+                <div class="quadrant-label q3">低承受力 (Y<18)<br>×<br>低供给力 (X<18)</div>
+                <div class="quadrant-label q4">低承受力 (Y<18)<br>×<br>高供给力 (X≥18)</div>
+                
+                <!-- 用户点 -->
+                <div id="userPoint" class="user-point">
+                    <div class="point-coords">你的位置</div>
+                </div>
+            </div>
+            
+            <!-- 结果区域 -->
+            <div id="resultContainer" class="result-container">
+                <h2 class="result-title">你的「人宠坐标」分析结果</h2>
+                
+                <!-- 第一象限结果 -->
+                <div id="resultQ1" class="quadrant-result quadrant-q1" style="display: none;">
+                    <div class="quadrant-header">
+                        <div class="quadrant-icon">🔴</div>
+                        <div>
+                            <div class="quadrant-name">第一象限：【硬核玩家】</div>
+                            <div class="quadrant-desc">(X≥18, Y≥18)</div>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">人设</div>
+                        <p style="font-size: 18px; line-height: 1.6;">有钱有闲心态稳，养宠界特种兵。</p>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">适配</div>
+                        <p style="font-size: 18px; line-height: 1.6;">高智商、高能量、需要"工作感"的犬种。</p>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">推荐品种（附优缺点）</div>
+                        <div class="breed-list">
+                            <!-- 边境牧羊犬 -->
+                            <div class="breed-card">
+                                <div class="breed-name">边境牧羊犬</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>智商最高的犬种，学习能力极强</li>
+                                        <li>精力充沛，完美的运动伙伴</li>
+                                        <li>专注度高，可训练性极强</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>精力无底洞，每天需要大量脑力+体力活动</li>
+                                        <li>没有足够工作和运动会焦虑、产生刻板行为</li>
+                                        <li>过于聪明，有时会"算计"主人</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 德国牧羊犬 -->
+                            <div class="breed-card">
+                                <div class="breed-name">德国牧羊犬</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>忠诚护主，天生的护卫犬</li>
+                                        <li>工作能力强，服从性高</li>
+                                        <li>身体强健，适应力强</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>需要持续、专业的训练和社会化</li>
+                                        <li>髋关节问题高发，需注意筛查</li>
+                                        <li>运动量需求极大，不适合新手</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 哈士奇 -->
+                            <div class="breed-card">
+                                <div class="breed-name">哈士奇</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>性格友好，几乎不攻击人</li>
+                                        <li>外貌帅气，回头率高</li>
+                                        <li>耐力极强，适合长距离运动</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>服从性低，自主意识强（"撒手没"）</li>
+                                        <li>掉毛量惊人，一年掉两次一次半年</li>
+                                        <li>擅长"越狱"，拆家能力一流</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 其他推荐犬种 -->
+                        <div class="other-breeds">
+                            <div class="section-title">其他推荐犬种</div>
+                            <div class="other-breeds-list">
+                                <span class="other-breed-tag">杜宾</span>
+                                <span class="other-breed-tag">阿拉斯加</span>
+                                <span class="other-breed-tag">比格犬</span>
+                                <span class="other-breed-tag">喜乐蒂</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="warning">
+                        <div class="warning-title">⚠️ 重要提醒</div>
+                        <p style="font-size: 17px; line-height: 1.6;">它们是天才也是破坏王，如果你的脑力/体力输给它们，家就不保了。</p>
+                    </div>
+                </div>
+                
+                <!-- 第二象限结果 -->
+                <div id="resultQ2" class="quadrant-result quadrant-q2" style="display: none;">
+                    <div class="quadrant-header">
+                        <div class="quadrant-icon">🟡</div>
+                        <div>
+                            <div class="quadrant-name">第二象限：【佛系守护者】</div>
+                            <div class="quadrant-desc">(X<18, Y≥18)</div>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">人设</div>
+                        <p style="font-size: 18px; line-height: 1.6;">耐心满分但很忙，追求精神契约。</p>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">适配</div>
+                        <p style="font-size: 18px; line-height: 1.6;">独立、运动需求适中、能包容小脾气的犬种。</p>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">推荐品种（附优缺点）</div>
+                        <div class="breed-list">
+                            <!-- 柴犬 -->
+                            <div class="breed-card">
+                                <div class="breed-name">柴犬</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>爱干净，几乎无异味</li>
+                                        <li>独立性强，可自处</li>
+                                        <li>表情丰富，自带"表情包"</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>性格极其固执，服从性低</li>
+                                        <li>掉毛量惊人（行走的蒲公英）</li>
+                                        <li>召回困难，出门必须牵绳</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 雪纳瑞 -->
+                            <div class="breed-card">
+                                <div class="breed-name">雪纳瑞</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>几乎不掉毛，对过敏友好</li>
+                                        <li>警惕性高，是好的看家犬</li>
+                                        <li>智商高，学习能力强</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>胡子易脏需经常清洁</li>
+                                        <li>需要定期专业美容</li>
+                                        <li>性格有点倔强</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 法国斗牛犬 -->
+                            <div class="breed-card">
+                                <div class="breed-name">法国斗牛犬</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>运动需求低，适合公寓</li>
+                                        <li>性格憨厚安静，几乎不吠叫</li>
+                                        <li>体型小，食量不大</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>短鼻犬，有呼吸问题怕热</li>
+                                        <li>皮肤褶皱需经常清洁</li>
+                                        <li>医疗花费可能较高</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 其他推荐犬种 -->
+                        <div class="other-breeds">
+                            <div class="section-title">其他推荐犬种</div>
+                            <div class="other-breeds-list">
+                                <span class="other-breed-tag">西高地</span>
+                                <span class="other-breed-tag">八哥</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="warning">
+                        <div class="warning-title">⚠️ 重要提醒</div>
+                        <p style="font-size: 17px; line-height: 1.6;">柴犬和雪纳瑞都很倔，法斗和八哥有医疗护理门槛，需要你有极强的心理素质。</p>
+                    </div>
+                </div>
+                
+                <!-- 第三象限结果 -->
+                <div id="resultQ3" class="quadrant-result quadrant-q3" style="display: none;">
+                    <div class="quadrant-header">
+                        <div class="quadrant-icon">🟢</div>
+                        <div>
+                            <div class="quadrant-name">第三象限：【省心伴侣】</div>
+                            <div class="quadrant-desc">(X<18, Y<18)</div>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">人设</div>
+                        <p style="font-size: 18px; line-height: 1.6;">追求简单的陪伴，想回家撸个暖手宝。</p>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">适配</div>
+                        <p style="font-size: 18px; line-height: 1.6;">小型、低运动量、高服从度的伴侣犬。</p>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">推荐品种（附优缺点）</div>
+                        <div class="breed-list">
+                            <!-- 比熊 -->
+                            <div class="breed-card">
+                                <div class="breed-name">比熊犬</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>性格快乐粘人，是"开心果"</li>
+                                        <li>几乎不掉毛，对过敏者友好</li>
+                                        <li>体型小巧，适合公寓生活</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>需要定期美容，否则毛发打结</li>
+                                        <li>泪痕问题常见，需注意清洁</li>
+                                        <li>分离焦虑较常见，需多陪伴</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 贵宾（泰迪） -->
+                            <div class="breed-card">
+                                <div class="breed-name">贵宾（泰迪）</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>智商高，易训练，学习能力强</li>
+                                        <li>几乎不掉毛，适合过敏人群</li>
+                                        <li>体型小，食量小，运动需求适中</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>需要定期美容，否则毛发打结</li>
+                                        <li>髌骨问题高发，需避免剧烈运动</li>
+                                        <li>需正确社会化，否则易吠叫</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 成年中华田园犬 -->
+                            <div class="breed-card">
+                                <div class="breed-name">成年中华田园犬</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>身体强健，不易生病</li>
+                                        <li>忠诚护主，看家能力强</li>
+                                        <li>适应力强，不挑食</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>性格已定型，需提前了解</li>
+                                        <li>可能有未知的过去经历</li>
+                                        <li>需耐心建立信任关系</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 其他推荐犬种 -->
+                        <div class="other-breeds">
+                            <div class="section-title">其他推荐犬种</div>
+                            <div class="other-breeds-list">
+                                <span class="other-breed-tag">马尔济斯</span>
+                                <span class="other-breed-tag">博美</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 第四象限结果 -->
+                <div id="resultQ4" class="quadrant-result quadrant-q4" style="display: none;">
+                    <div class="quadrant-header">
+                        <div class="quadrant-icon">🔵</div>
+                        <div>
+                            <div class="quadrant-name">第四象限：【活力伙伴】</div>
+                            <div class="quadrant-desc">(X≥18, Y<18)</div>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">人设</div>
+                        <p style="font-size: 18px; line-height: 1.6;">户外阳光型，只要快乐不要麻烦。</p>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">适配</div>
+                        <p style="font-size: 18px; line-height: 1.6;">需要大量运动，但性格极其友善稳定的"大可爱"。</p>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">推荐品种（附优缺点）</div>
+                        <div class="breed-list">
+                            <!-- 金毛 -->
+                            <div class="breed-card">
+                                <div class="breed-name">金毛巡回犬</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>性格极其友好，是"暖男"代表</li>
+                                        <li>智商高，易训练，服从性好</li>
+                                        <li>对孩子和其他宠物友好</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>掉毛严重，换毛期是"行走的蒲公英"</li>
+                                        <li>幼年-青年期精力极旺盛（2岁前是"小恶魔"）</li>
+                                        <li>贪吃易胖，需控制饮食</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 拉布拉多 -->
+                            <div class="breed-card">
+                                <div class="breed-name">拉布拉多犬</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>性格稳定，是优秀的家庭犬</li>
+                                        <li>学习能力强，可训练性高</li>
+                                        <li>对主人忠诚，对孩子友好</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>掉毛量同样惊人</li>
+                                        <li>2岁前可能是"拆迁队长"</li>
+                                        <li>食量大，需控制体重</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 萨摩耶 -->
+                            <div class="breed-card">
+                                <div class="breed-name">萨摩耶犬</div>
+                                <div class="breed-pros">
+                                    <div class="pros-title">优点</div>
+                                    <ul class="pros-list">
+                                        <li>外貌甜美，是"微笑天使"</li>
+                                        <li>性格友好，几乎不攻击人</li>
+                                        <li>适应力强，能适应多种气候</li>
+                                    </ul>
+                                </div>
+                                <div class="breed-cons">
+                                    <div class="cons-title">需注意</div>
+                                    <ul class="cons-list">
+                                        <li>白色毛发极难保持清洁</li>
+                                        <li>掉毛量巨大，需每天梳理</li>
+                                        <li>需要大量运动和陪伴</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 其他推荐犬种 -->
+                        <div class="other-breeds">
+                            <div class="section-title">其他推荐犬种</div>
+                            <div class="other-breeds-list">
+                                <span class="other-breed-tag">伯恩山</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="warning">
+                        <div class="warning-title">⚠️ 重要提醒</div>
+                        <p style="font-size: 17px; line-height: 1.6;">虽然性格好，但掉毛是"吨级"的，金毛和拉布拉多在2岁前可能是拆迁队长。</p>
+                    </div>
+                </div>
+                
+                <button id="resetBtn" class="reset-btn">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 实时更新分数
+        function updateScores() {
+            let xScore = 0;
+            let yScore = 0;
+            
+            // 计算X轴分数（问题1-5）
+            for (let i = 1; i <= 5; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    xScore += parseInt(selected.value);
+                }
+            }
+            
+            // 计算Y轴分数（问题6-10）
+            for (let i = 6; i <= 10; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    yScore += parseInt(selected.value);
+                }
+            }
+            
+            // 更新显示
+            document.getElementById('xScore').textContent = xScore;
+            document.getElementById('yScore').textContent = yScore;
+        }
+        
+        // 为所有选项添加事件监听
+        document.querySelectorAll('.option-input').forEach(input => {
+            input.addEventListener('change', updateScores);
+        });
+        
+        // 计算按钮点击事件
+        document.getElementById('calculateBtn').addEventListener('click', function() {
+            let xScore = 0;
+            let yScore = 0;
+            let allAnswered = true;
+            
+            // 检查是否所有问题都已回答
+            for (let i = 1; i <= 10; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (!selected) {
+                    allAnswered = false;
+                    break;
+                }
+                if (i <= 5) {
+                    xScore += parseInt(selected.value);
+                } else {
+                    yScore += parseInt(selected.value);
+                }
+            }
+            
+            if (!allAnswered) {
+                alert('请完成所有问题后再计算！');
+                return;
+            }
+            
+            // 隐藏所有结果
+            document.getElementById('resultQ1').style.display = 'none';
+            document.getElementById('resultQ2').style.display = 'none';
+            document.getElementById('resultQ3').style.display = 'none';
+            document.getElementById('resultQ4').style.display = 'none';
+            
+            // 显示对应的结果
+            let resultId;
+            if (xScore >= 18 && yScore >= 18) {
+                resultId = 'resultQ1';
+            } else if (xScore < 18 && yScore >= 18) {
+                resultId = 'resultQ2';
+            } else if (xScore < 18 && yScore < 18) {
+                resultId = 'resultQ3';
+            } else { // xScore >= 18 && yScore < 18
+                resultId = 'resultQ4';
+            }
+            
+            document.getElementById(resultId).style.display = 'block';
+            
+            // 显示结果区域
+            document.getElementById('resultContainer').style.display = 'block';
+            
+            // 在四象限图上显示用户位置
+            const userPoint = document.getElementById('userPoint');
+            
+            // 将分数转换为坐标（0-100%）
+            // X轴：5分在最左边，25分在最右边
+            // Y轴：5分在最下面，25分在最上面（注意Y轴方向）
+            const minScore = 5;
+            const maxScore = 25;
+            
+            const xPercent = ((xScore - minScore) / (maxScore - minScore)) * 100;
+            const yPercent = ((yScore - minScore) / (maxScore - minScore)) * 100;
+            
+            // 注意：在CSS中，top是距离顶部的距离，所以Y轴要反转
+            const yPosition = 100 - yPercent;
+            
+            // 确保坐标在图表范围内
+            const adjustedX = Math.min(100, Math.max(0, xPercent));
+            const adjustedY = Math.min(100, Math.max(0, yPosition));
+            
+            userPoint.style.left = `${adjustedX}%`;
+            userPoint.style.top = `${adjustedY}%`;
+            userPoint.style.display = 'block';
+            
+            // 更新坐标显示
+            userPoint.querySelector('.point-coords').textContent = `X:${xScore} Y:${yScore}`;
+            
+            // 滚动到结果区域
+            document.getElementById('resultContainer').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        });
+        
+        // 重置按钮点击事件
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            // 清空所有选择
+            document.querySelectorAll('.option-input').forEach(input => {
+                input.checked = false;
+            });
+            
+            // 重置分数显示
+            document.getElementById('xScore').textContent = '0';
+            document.getElementById('yScore').textContent = '0';
+            
+            // 隐藏结果
+            document.getElementById('resultContainer').style.display = 'none';
+            
+            // 隐藏用户点
+            document.getElementById('userPoint').style.display = 'none';
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // 初始更新分数
+        updateScores();
+    </script>
+</body>
+</html>
